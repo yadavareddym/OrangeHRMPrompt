@@ -75,4 +75,20 @@ export class AddTab {
         await expect(row).toContainText(user.employeeName);
         await expect(row).toContainText(user.status);
     }
+
+    async getVisibleTableData(): Promise<{ headers: string[]; rows: string[][] }> {
+        const headers = await this.resultsTable.locator('thead th').allInnerTexts();
+        const rows = await this.resultsTable.locator('tbody tr').evaluateAll((tableRows) =>
+            tableRows.map((row) =>
+                Array.from(row.querySelectorAll('td'))
+                    .slice(1)
+                    .map((cell) => cell.innerText.trim()),
+            ),
+        );
+
+        return {
+            headers: headers.slice(1).map((header) => header.trim()),
+            rows,
+        };
+    }
 }
